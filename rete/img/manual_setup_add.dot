@@ -1,0 +1,21 @@
+digraph graphname { 
+graph [fontname = "Ubuntu Mono"]
+node  [fontname = "Ubuntu Mono"]
+"0x1479c60" [label=Root];
+"0x1479d30" [label="TripleCheck\n (?pred == rdfs:subClassOf)"];
+"0x1479c60" -> "0x1479d30";
+"0x1479db0" [shape=record, label="{AlphaMemory|(A rdfs:subClassOf B)|(B rdfs:subClassOf C)|(C rdfs:subClassOf D)}"];
+"0x1479d30" -> "0x1479db0";
+"0x1479db0" -> "0x147a190";
+"0x147a190" [label="GenericJoin\nTriple[0].?obj == Triple.?sub"]
+;
+"0x1479db0" -> "0x1479e40";
+"0x1479e40" [label="AB-Adapter"];
+"0x1479e80" [shape=record, label="{BetaMemory|(A rdfs:subClassOf B)|(B rdfs:subClassOf C)|(C rdfs:subClassOf D)}"];
+"0x1479e40" -> "0x1479e80";
+"0x1479e80" -> "0x147a190";
+"0x147a220" [shape=record, label="{BetaMemory|[(B rdfs:subClassOf C) (A rdfs:subClassOf B)]|[(C rdfs:subClassOf D) (B rdfs:subClassOf C)]}"];
+"0x147a190" -> "0x147a220";
+"0x147a660" [label="AgendaNode ''\nInferTriple (Triple[1].?sub rdfs:subClassOf Triple[0].?obj)"];
+"0x147a220" -> "0x147a660";
+}

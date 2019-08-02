@@ -1,0 +1,29 @@
+digraph graphname { 
+graph [fontname = "Ubuntu Mono"]
+node  [fontname = "Ubuntu Mono"]
+"0x182e2a0" [label=Root];
+"0x18330a0" [label="TripleCheck\n (?pred == \<type\>)"];
+"0x182e2a0" -> "0x18330a0";
+"0x1832130" [label="TripleCheck\n (?pred == \<color\>)"];
+"0x182e2a0" -> "0x1832130";
+"0x1832b70" [label="TripleCheck\n (?obj == \<red\>)"];
+"0x1832130" -> "0x1832b70";
+"0x18317d0" [shape=record, label="{AlphaMemory}"];
+"0x1832b70" -> "0x18317d0";
+"0x1833a40" [label="TripleCheck\n (?obj == \<car\>)"];
+"0x18330a0" -> "0x1833a40";
+"0x1832f60" [shape=record, label="{AlphaMemory}"];
+"0x1833a40" -> "0x1832f60";
+"0x18317d0" -> "0x1833860";
+"0x1833860" [label="GenericJoin\nTriple[0].?sub == Triple.?sub"]
+;
+"0x1832f60" -> "0x1832fc0";
+"0x1832fc0" [label="AB-Adapter"];
+"0x18321d0" [shape=record, label="{BetaMemory}"];
+"0x1832fc0" -> "0x18321d0";
+"0x18321d0" -> "0x1833860";
+"0x1832a50" [shape=record, label="{BetaMemory}"];
+"0x1833860" -> "0x1832a50";
+"0x18311f0" [label="AgendaNode ''\nSome production to execute on match"];
+"0x1832a50" -> "0x18311f0";
+}

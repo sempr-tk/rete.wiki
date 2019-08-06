@@ -8,11 +8,11 @@ _rules_ the reasoner should use.
 
 We will take a look at:
 
-- [The usual procedure](#how-to-use-the-reasoner_the-usual-procedure)
-- [Registering extensions](#how-to-use-the-reasoner_register-extensions)
-- [Registering callbacks](#how-to-use-the-reasoner_register-a-callback)
-- [Explaining knowledge](#how-to-use-the-reasoner_explaining-inferred-knowledge)
-- [The rule syntax](#how-to-use-the-reasoner_rule-syntax)
+- [The usual procedure](#the-usual-procedure)
+- [Registering extensions](#register-extensions)
+- [Registering callbacks](#register-a-callback)
+- [Explaining knowledge](#explaining-inferred-knowledge)
+- [The rule syntax](#rule-syntax)
 
 ## The usual procedure
 

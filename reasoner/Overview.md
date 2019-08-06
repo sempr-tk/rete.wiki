@@ -7,7 +7,7 @@ understanding on how things work, and why they are done that way.
 
 - [The name / what it is](#the-name-what-it-is)
 - [Negations / inconsistencies / open world](#negations-inconsistencies-open-world)
-- [Evidence / non monotonic / inference loops](#revidence-non-monotonic-inference-loops)
+- [Evidence / non monotonic / inference loops](#evidence-non-monotonic-inference-loops)
 - [Explanations](#explanations)
 - [The RuleParser](#the-ruleparser)
 

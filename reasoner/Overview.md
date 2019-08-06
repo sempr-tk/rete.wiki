@@ -5,11 +5,11 @@ not the only rule based reasoner there is, but this is mine. On this page I
 will explain the main concepts behind this and try to give you a better
 understanding on how things work, and why they are done that way.
 
-- [The name / what it is](#rule-based-forward-reasoner_the-name-what-it-is)
-- [Negations / inconsistencies / open world](#rule-based-forward-reasoner_negations-inconsistencies-open-world)
-- [Evidence / non monotonic / inference loops](#rule-based-forward-reasoner_evidence-non-monotonic-inference-loops)
-- [Explanations](#rule-based-forward-reasoner_explanations)
-- [The RuleParser](#rule-based-forward-reasoner_the-ruleparser)
+- [The name / what it is](#the-name-what-it-is)
+- [Negations / inconsistencies / open world](#negations-inconsistencies-open-world)
+- [Evidence / non monotonic / inference loops](#revidence-non-monotonic-inference-loops)
+- [Explanations](#explanations)
+- [The RuleParser](#the-ruleparser)
 
 ## The name / what it is
 

@@ -20,14 +20,14 @@ something unusual.
 
 These are the steps we need to create:
 
-- [A new working memory element](#how-to-extend-the-reasoner_working-memory-element)
-- [Accessors to internal values](#how-to-extend-the-reasoner_accessors-to-the-wmes-internal-values)
-- [Your own AlphaNode](#how-to-extend-the-reasoner_your-own-alphanode)
-- [A NodeBuilder for the parser](#how-to-extend-the-reasoner_teach-the-ruleparser-the-nodebuilder)
+- [A new working memory element](#working-memory-element)
+- [Accessors to internal values](#accessors-to-the-wmes-internal-values)
+- [Your own AlphaNode](#your-own-alphanode)
+- [A NodeBuilder for the parser](#teach-the-ruleparser-the-nodebuilder)
 
 And at last,
 
-- [Put it together](#how-to-extend-the-reasoner_put-it-together)
+- [Put it together](#put-it-together)
 
 ## Working memory element
 

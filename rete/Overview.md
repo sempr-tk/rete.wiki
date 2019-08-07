@@ -95,6 +95,6 @@ the match, and the production can be taken off from the agenda before execution.
 Putting it all together, the network to react to red cars as described above
 would look like this:
 
-![Example 1: Matching red cars](img/example1.txt.dot.png)
+![Example 1: Matching red cars](img/example1.txt.dot_annotated.png)
 
 

@@ -140,7 +140,7 @@ One neat side effect of keeping track of all evidences for our knowledge is
 the possibility to explain it. The reasoner grants access to its current
 inference state, which in turn can be iterated to create a graphical 
 representation of the inference path for a given WME. Please refer to the
-[Examples](Examples#how-to-use-the-reasoner-examples_explaining-inferred-knowledge)
+[Examples](./How to use the reasoner#explaining-inferred-knowledge)
 page for more information.
 
 

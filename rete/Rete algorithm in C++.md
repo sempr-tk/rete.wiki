@@ -14,7 +14,7 @@ implement the Rete algorithm, which also allows me to implement my own hooks
 and extensions.
 
 I started this project roughly following the detailed description in
-[Robert B. Doorenbos' PhD thesis ('95)](reports-archive.adm.cs.cmu.edu/anon/1995/CMU-CS-95-113.pdf),
+[Robert B. Doorenbos' PhD thesis ('95)](http://reports-archive.adm.cs.cmu.edu/anon/1995/CMU-CS-95-113.pdf),
 but have drifted away from it quite heavily by now. Though, I still recommend
 reading it if you are completely new to the rete algorithm. Or you continue
 reading this wiki, since I'll try to explain the basic concepts, too.

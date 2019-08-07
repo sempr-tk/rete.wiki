@@ -58,7 +58,8 @@ The code itself is split into three parts:
 - The **rete-core** contains the base classes needed for every rete network:
 alpha- and beta-nodes and -memories, production-nodes, the agenda, tokens and
 an abstract working memory element (WME). It is explained in more detail in
-[rete algorithm](RETE) and [rete implementation notes](RETE_Implementation).
+[rete algorithm](rete/Rete algorithm in C++) and
+[rete implementation notes](rete/Implementation).
 
 - **rete-rdf** contains classes based on rete-core which can be used to process
 rdf data.

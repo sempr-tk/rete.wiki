@@ -1,8 +1,8 @@
-After reading about the [general concepts](Overview) of the reasoner
-it is time to look at _how_ it can be used. In general you will face a scenario
-in which you get some observations and want to infer more information through
-domain specific knowledge you can provide. The latter is the source for the
-_rules_ the reasoner should use.
+After reading about the [general concepts](./Rule based forward reasoner)
+of the reasoner it is time to look at _how_ it can be used. In general you will
+face a scenario in which you get some observations and want to infer more
+information through domain specific knowledge you can provide. The latter is the
+source for the _rules_ the reasoner should use.
 
 [[_TOC_]]
 
@@ -22,7 +22,8 @@ The usual procedure is the following:
 
 1. Create a `rete::RuleParser` and a `rete::Reasoner`.
     - Optional: Register additional `NodeBuilder` classes to extent the
-      capabilities of the parser (see [How to extend it](reasoner/Extensions))
+      capabilities of the parser (see 
+      [How to extend it](./How to extend the reasoner))
     - Optional: Register a callback for assertions and retractions.
 1. Load the rules -- from a file, the network, ... whatever. (In the examples
    the rules are hardcoded.)
@@ -123,7 +124,8 @@ and you can do the same:
 ```
 This creates a new `TripleConditionBuilder` instance and adds it to the parser.
 In this case it is the capability to write `(?s ?p ?o)` and the like to match
-rdf triples. More on this topic in [How to extend it](Extensions).
+rdf triples. More on this topic in
+[How to extend it](./How to extend the reasoner).
 
 > Note: Since rdf triple are my first choice for handling semantic data and the
 first things the reasoner could process, they are the default check to use. If

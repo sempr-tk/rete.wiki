@@ -1,5 +1,3 @@
-# Rete Algorithm in C++
-
 Rete (_latin: "Network". Please forgive me the redundancy of the term
 "rete-network", which I'll probably use several times in this wiki._) is an
 algorithm for efficient pattern matching and often used in business production
@@ -20,6 +18,9 @@ I started this project roughly following the detailed description in
 but have drifted away from it quite heavily by now. Though, I still recommend
 reading it if you are completely new to the rete algorithm. Or you continue
 reading this wiki, since I'll try to explain the basic concepts, too.
+
+
+[[_TOC_]]
 
 
 ## Network structure

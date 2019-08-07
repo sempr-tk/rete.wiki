@@ -1,5 +1,3 @@
-# How to extend the reasoner
-
 You probably want to do more than reason about rdf triples, and now you are
 asking yourself: "How do I get my data in there? And custom conditions?
 And what else do I need?"
@@ -18,16 +16,7 @@ still advise you to make your data immutable whenever possible. I will
 probably add some excerpts from `rete-rdf` when the mutable wme case does
 something unusual.
 
-These are the steps we need to create:
-
-- [A new working memory element](#working-memory-element)
-- [Accessors to internal values](#accessors-to-the-wmes-internal-values)
-- [Your own AlphaNode](#your-own-alphanode)
-- [A NodeBuilder for the parser](#teach-the-ruleparser-the-nodebuilder)
-
-And at last,
-
-- [Put it together](#put-it-together)
+[[_TOC_]]
 
 ## Working memory element
 

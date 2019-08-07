@@ -1,18 +1,10 @@
-# How to use the reasoner
-
 After reading about the [general concepts](Overview) of the reasoner
 it is time to look at _how_ it can be used. In general you will face a scenario
 in which you get some observations and want to infer more information through
 domain specific knowledge you can provide. The latter is the source for the
 _rules_ the reasoner should use.
 
-We will take a look at:
-
-- [The usual procedure](#the-usual-procedure)
-- [Registering extensions](#register-extensions)
-- [Registering callbacks](#register-a-callback)
-- [Explaining knowledge](#explaining-inferred-knowledge)
-- [The rule syntax](#rule-syntax)
+[[_TOC_]]
 
 ## The usual procedure
 

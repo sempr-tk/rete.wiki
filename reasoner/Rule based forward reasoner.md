@@ -1,15 +1,9 @@
-# Rule based forward reasoner
-
 One main contribution of this project is a rule based forward reasoner. It is
 not the only rule based reasoner there is, but this is mine. On this page I
 will explain the main concepts behind this and try to give you a better
 understanding on how things work, and why they are done that way.
 
-- [The name / what it is](#the-name-what-it-is)
-- [Negations / inconsistencies / open world](#negations-inconsistencies-open-world)
-- [Evidence / non monotonic / inference loops](#evidence-non-monotonic-inference-loops)
-- [Explanations](#explanations)
-- [The RuleParser](#the-ruleparser)
+[[_TOC_]]
 
 ## The name / what it is
 

@@ -2,6 +2,7 @@ In this chapter you will find some details on the internals of the rete
 implementation. Please read the [overview over rete](Overview) to get a general
 overview on how the algorithm works.
 
+[[_TOC_]]
 
 ## Code
 

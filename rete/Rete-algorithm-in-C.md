@@ -74,7 +74,7 @@ If you want to something with red cars, i.e. find matches to the pattern
 ```
 you will have four alpha nodes: Two to check the predicate for "type" or 
 "color", and two to check the object for "car" or "red", which are connected to
-one of the first to, respectively. Afterwards, a join node connects the results
+one of the first two, respectively. Afterwards, a join node connects the results
 for `(?a <type> <car>)` with those for `(?a <color> <red>)` and makes sure that
 the variable `?a` has the same value on both sides. Don't worry, I'll give an
 example for a rete network, soon.

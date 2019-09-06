@@ -8,7 +8,7 @@ source for the _rules_ the reasoner should use.
 
 ## The usual procedure
 
-So, let's consider a simple blocks world scenario, where we instances of blocks,
+So, let's consider a simple blocks world scenario, where we have instances of blocks,
 information about their color and their position relative to each other. We
 might want to infer things like _"which block is placed on a red block?"_, or
 _"which block s left of a block that is not known to be red?"_. Or maybe the

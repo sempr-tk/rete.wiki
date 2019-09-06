@@ -26,7 +26,7 @@ reading this wiki, since I'll try to explain the basic concepts, too.
 ## Network structure
 
 The goal of a rete network is to efficiently find matches for some given
-patterns data that is provided bit by bit, iteratively. These bits of data are
+patterns for data that is provided bit by bit, iteratively. These bits of data are
 called _working memory elements_ (WME). Every node in the network checks one
 small part of the pattern and propagates the found sub-matches as _tokens_:
 A token is simply a linked list, containing only a pointer to a WME and one to
@@ -45,7 +45,7 @@ be to make your WMEs immutable to avoid any unnecessary problems.
 The network starts off with a single root node which all WMEs have to pass. It
 propagates all incoming data towards its child nodes, which are the first layer
 of the so called _alpha network_. The alpha network is used to implement
-conditions that are focused on a single WME. One alpha node could e.g. check if
+conditions that are focused on a single WME. One alpha node could, e.g., check if
 the predicate of a triple is "rdf:type", and another one if its subject equals
 its object. While this example does not make much sense I am sure you get the
 idea. The important takeaway is: Alpha nodes only perform checks on individual

@@ -96,7 +96,7 @@ performing the inference:
 
 ![Blocksworld network](img/blocksworld.dot.png)
 
-A smaller but just as expressive example cam be found in `Blockstower.cpp`,
+A smaller but just as expressive example can be found in `Blockstower.cpp`,
 a scenario on which only the "on" relation of blocks is given and we want to
 infer the level of each block. Therefore we specify two rules: One that matches
 all blocks that are **not** known to be standing on another one, for which we

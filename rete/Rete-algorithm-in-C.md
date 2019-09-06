@@ -87,7 +87,7 @@ implement the effect of a match. But the effects are not immediately executed
 when one branch of the network found a new match. Instead, the token
 representing the match and the production are put on an _agenda_ for later
 execution (at least if you use the provided `AgendaNode` class, which of course
-noone forces you to do). The benefit is that a different branch might invalidate
+no one forces you to do). The benefit is that a different branch might invalidate
 the match, and the production can be taken off from the agenda before execution.
 
 

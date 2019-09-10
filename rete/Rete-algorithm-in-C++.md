@@ -57,7 +57,7 @@ WMEs into different bins, based on their characteristics.
 To form complex rules consisting of more than a single condition, we need to
 combine the results from the alpha network. This is the task of join nodes in
 the beta network: While every alpha node only has one parent (which is another
-alpha or the root node), the join nodes have two parents: An beta memory on the
+alpha or the root node), the join nodes have two parents: A beta memory on the
 left and an alpha memory on the right side, which also coin the terms
 _left-activation_ and _right-activation_ of a join node. To start this chain
 with the first beta memory, use the _alpha-beta-adapter node_. It puts all
@@ -68,7 +68,7 @@ beta nodes that behave a bit differently. More on that later._
 
 A join node searches for matches between the previously found sub-matches --
 the tokens in the beta memory -- and the WMEs in the connected alpha memory.
-If you want to something with red cars, i.e. find matches to the pattern
+If you want to do something with red cars, i.e. find matches to the pattern
 ```
 (?a <type> <car>), (?a <color> <red>)
 ```
@@ -82,8 +82,8 @@ example for a rete network, soon.
 ### Production nodes / agenda
 
 Of course you want to react to the patterns that were found by the network.
-To do so, the last layer is consists of _production nodes_ whose purpose is to
-implement the effect of a match. But the effects are not immediately executed
+To do so, the last layer consists of _production nodes_ whose purpose is to
+implement the effects of a match. But the effects are not immediately executed
 when one branch of the network found a new match. Instead, the token
 representing the match and the production are put on an _agenda_ for later
 execution (at least if you use the provided `AgendaNode` class, which of course

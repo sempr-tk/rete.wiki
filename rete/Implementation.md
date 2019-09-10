@@ -29,6 +29,53 @@ before. There are also a few yet unmentioned classes, especially:
 The following sections will give some additional information on some of these
 classes.
 
+### General remarks
+
+Of course this library makes some assumptions and is not perfectly easy to
+use yet still universally applicable.
+
+The basic view of a rete network is very simple: The alpha network implements
+criteria on single data blobs, the beta network joins multiple criteria until
+all conditions are combined. Alpha memories are used as the interface between
+alpha and beta network, while beta memories are inserted only when the results
+of a join are used in another join, and in the end comes the production node.
+Alpha nodes have exactly one input, namely from another alpha node, while beta
+nodes have exactly two, one alpha memory and one beta memory, and always
+implement a join.
+
+Well, this implementation differs a bit from this view. There are actually two
+types of beta nodes, namely joins (as described before) and builtins. The latter
+have exactly one input, namely from a beta memory, and implement computations
+or checks on the partial matches that are passing through. They may add new
+information (like the result of a mathematical operation on the so-far matched
+data), or implement "join" criteria different from equality constraints
+(like comparison operators). "Join" criteria in quotes, as the join happened
+in a join node before, and the builtin only decides if it wants to let the
+match pass or not.
+
+Furthermore, we assume that every beta node has its output connected to a beta
+memory. But be aware: Due to the structure of the graph you still need to add
+every single node yourself when constructing networks manually, including the
+memory nodes. The reason lies in the pointer-structure of the graph.
+
+#### Graph pointer structure
+
+WMEs need to be processed top down. They start at the root node of the network
+and are propagated to the nodes children, which in turn propagate them further
+down if the implemented checks pass. Hence, all nodes need pointers to their
+child-nodes. But on the other hand every check, builtin, join or memory node
+is only needed if it has a path down to a production node that actually makes
+use of the found matches.
+
+Therefore all nodes only have `std::weak_ptr` to their children, and a single
+`std::shared_ptr` to their parent. The network contains a list where you should
+add the production nodes. As soon as a production is removed and deconstructed,
+the nodes that do no longer have a child that keeps them alive are 
+deconstructed, too, until the network only contains the nodes it needs to serve
+the remaining productions. This also means that you need to make sure to not let
+your node pointers run out of scope too soon while constructing a network.
+
+
 ### rete::Network
 
 While the rete network is constructed implicitely by connecting nodes, the

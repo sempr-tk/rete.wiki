@@ -239,7 +239,7 @@ Agenda.
 
 This is what the internal state of network looks like after asserting the data:
 
-![img](img/manual_setup_add.dot.png)
+![img](img/manual_setup_add.dot_annotated.png)
 
 When we retract `t2` the matches are no longer valid -- they are removed from
 from the beta memory and the production node is informed about the change.

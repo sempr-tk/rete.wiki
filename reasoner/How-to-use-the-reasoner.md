@@ -61,7 +61,7 @@ int main()
     p.parseRules(
         "[OnARedBlock: (?b1 <on> ?b2), (?b2 <color> <red>) -> (?b1 <on-red-block> ?b2)]\n"
         "[LeftOfANotRedBlock:"
-        	"(?b1 <left-of> ?b2), noValue (?b2 <color> <red>)"
+            "(?b1 <left-of> ?b2), noValue { (?b2 <color> <red>) }"
             "-> (?b1 <left-of-not-red-block> ?b2)]\n"
         "[BlockVolume:"
             "(?b <type> <block>), (?b <edge-size> ?len), mul(?volume ?len ?len ?len)"
@@ -104,7 +104,7 @@ assume "level 0", and one rule to infer that every block is one level above the
 block it is standing on:
 
 ```
-[AtTheBottom: (?b <type> <block>), noValue (?b <on> ?c)      -> (?b <level> 0)]
+[AtTheBottom: (?b <type> <block>), noValue { (?b <on> ?c) }  -> (?b <level> 0)]
 [OnAnother:   (?a <on> ?b), (?b <level> ?lb), sum(?la ?lb 1) -> (?a <level> ?la)]
 ```
 
@@ -264,9 +264,17 @@ builtin 	::= builtinName '(' argument* ')'
 
 triple    ::= '(' subject predicate object ')'
 
-negation ::= 'noValue' | 'no' | 'novalue'
-precondition ::= (negation? triple) | builtin
-effect 		 ::= triple
+precondition ::= triple | genericAlphaCondition | builtin | noValueGroup
+
+negation     ::= 'noValue' | 'no' | 'novalue'
+noValueGroup ::= negation '{' precondition (',' precondition)* '}'
+
+alphaConditionName    ::= (alphanum | '<' | '>')+
+genericAlphaCondition ::= alphaConditionName '(' argument* ')'
+
+effectName ::= alphanum+
+genericEffect ::= effectName '(' argument* ')'
+effect 		 ::= triple | genericEffect
 
 rulename ::= alphanum+ ':'
 rule   ::= '[' rulename? precondition (',' precondition)* '->' effect (',' effect)* ']'
@@ -280,11 +288,39 @@ Basically, rules are written in square brackets and contain a list of
 preconditions and effects, separated by  `->`. There must be at least one
 precondition and one effect per rule, multiple conditions/effects are comma
 separated. Rules start with an optional alphanumeric name and a colon.
-Preconditions that refer to a WME (and are not a builtin) can be "negated" with
-a `noValue` prefix, which inverts the join node and lets the previous sub-match
-pass iff there is no matching value as specified. Free variables in
-`noValue`-Conditions do not get bound (obviously, as in a successfull match
-there is _noValue_ to bind them to).
+Parts of your conditions can be "negated" using a `noValue`-construction:
+Group the conditions using curly brackets prefixed with `noValue`. E.g., to
+check if there is no red car on a parking lot:
+```
+[noRedCars:
+    (?p <type> <parkinglot>),
+    noValue { (?car <type> <car>), (?car <on> ?p), (?car <color> <red>) }
+ ->
+    ...]
+```
+You can also nest these groups, e.g. to check if there is *no* car on the
+parking lot that is *not* red:
+```
+[noNotRedCar:
+    (?p <type> <parkinglot>),
+    noValue {
+        (?car <type> <car>, (?car <on> ?p), noValue { (?car <color> <red>) }
+    }
+ ->
+    ...]
+```
+Meaning: _"for every parkinglot for which there is no car on it that is not known
+to be red, do ..."_.
+
+During construction of a network, these `noValue` groups are first treated as if
+they were just regular conditions, without the `noValue` modifier. The 
+"negation" is then created by adding a NoValue node that is connected to the
+start and the end of the group and only passes those tokens from its left
+parent that are not part of any match in its right parent, which holds the
+matches for the pattern including the conditions from the `noValue` group.
+
+Be aware that free variables in the `noValue` group do not get bound, as there
+is obviously _noValue_ to bind them to, by construction.
 
 To shorten the URIs in your rules for RDF based reasoning you may specify
 prefixes, e.g.:

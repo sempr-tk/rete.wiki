@@ -39,7 +39,7 @@ comparing with WMEs of different classes. For exactly this problem the previous
 method was introduced: You can first compare the others type identifier with
 yours, and if they differ use them for the ordering. Also, the ordering of your
 WMEs **must never change**, or else the internal datastructures
-(main `std::set`) of our system get corrupted. This is directly fulfilled if
+(mainly `std::set`) of our system get corrupted. This is directly fulfilled if
 your WME is immutable, but for mutable WMEs you must base the implementation
 on a never changing value. In case of the `MutableWME` example I simply chose
 to compare the memory addresses. This also implies that every instance of it is

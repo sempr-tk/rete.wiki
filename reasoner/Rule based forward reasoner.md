@@ -60,7 +60,7 @@ _no match_ for some pattern (remember `noValue`?).
 As soon as you add a fact that leads to a positive match of that pattern you
 will need to retract the previously inferred information. But wait -- are you
 really sure? Or are there other rules that infer the same information on 
-different paths, so that is might still be valid?
+different paths, so that it might still be valid?
 
 To handle this problem, the reasoner needs to keep track of _why_ data is kept 
 in its knowledge base, in order to remove it as soon as there is no such reason
@@ -118,7 +118,7 @@ algorithm is implemented:
 Assume that the fact does not hold, and check if any of its evidences is still
 valid under this assumption. If any of them is we are good and do not need to
 remove the fact. If none is, all evidences for the fact rely in some way on the
-fact itself, so we have cycle to tear down. 
+fact itself, so we have a cycle to tear down. 
 
 An evidence is valid if it is an `AssertedEvidence`, or an `InferredEvidence`
 for which all WMEs/facts involved still hold. To check the facts in the
@@ -150,8 +150,8 @@ The `RuleParser` allows you to write rules as strings and parses them to create
 a corresponding rete network. To be able to do so it uses node builders and
 accessors:
 
-`NodeBuilder`s implement the logic to create a the nodes for a specific
-condition, builtin or effect based on string identifier and a list of arguments.
+`NodeBuilder`s implement the logic to create the nodes for a specific condition,
+builtin or effect based on a string identifier and a list of arguments.
 The `Accessor`s are used to abstract from the WME types and provide access to
 basic internal types, like numbers and strings.
 

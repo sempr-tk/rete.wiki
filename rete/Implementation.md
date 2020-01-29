@@ -53,6 +53,26 @@ data), or implement "join" criteria different from equality constraints
 in a join node before, and the builtin only decides if it wants to let the
 match pass or not.
 
+You should also notice yet another, recently introduced type of node: The
+BetaBetaNode. This type of nodes has two parents, which are both a BetaMemory.
+They are used whenever two groups of individually evaluated conditions need to
+be compared. This is not the norm: The general approach of constructing the
+network is still to add the alpha conditions into the pattern one by one through
+join nodes. The only use case for these BetaBetaNodes are complex `noValue`-
+conditions. So far, it was only possible to check for the absence of a single
+fact by setting a join node to negative, so that it only passes the previous
+token if there is no match in the connected alpha memory. With the BetaBetaNode,
+and the `rete::NoValue` node in particular, you can now create complex noValue
+conditions in which you check for the absence of a greater pattern. To do so,
+you can just add the part of your conditions that you want to be "negated" as
+usual, and afterwards connect a NoValue node to the beginning and end of the
+"negated" part. The NoValue node searches for token in its left parent that are
+also part of tokens in its right parent (pointer comparison!), and only passes
+those entries of its left parent that have no such match on the right side. It
+adds an EmptyWME as usual, just like some builtins or negative join nodes do.
+Nesting noValue conditions is straight forward using this technique. Just keep
+in mind that "noValue" is **not** the same as "not".
+
 Furthermore, we assume that every beta node has its output connected to a beta
 memory. But be aware: Due to the structure of the graph you still need to add
 every single node yourself when constructing networks manually, including the

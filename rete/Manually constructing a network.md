@@ -168,15 +168,17 @@ agenda of the network, but does not execute them itself.
     /* ------------------ */
     /* ----- STEP 5 ----- */
     /* ------------------ */
-    std::unique_ptr<Accessor> accA(new TripleAccessor(Triple::SUBJECT));
+    std::unique_ptr<AccessorBase> accA(new TripleAccessor(Triple::SUBJECT));
     accA->index() = 1;
-    std::unique_ptr<Accessor> accC(new TripleAccessor(Triple::OBJECT));
+    std::unique_ptr<AccessorBase> accC(new TripleAccessor(Triple::OBJECT));
     accC->index() = 0;
 
     // the consequence: construct (C1.?a  rdfs:subClassOf  C2.?c)
+    auto accB = std::unique_ptr<AccessorBase>(
+                    new ConstantAccessor<TriplePart>({"rdfs:subClassOf"}));
     InferTriple::Ptr infer(new InferTriple(
         std::move(accA),
-        "rdfs:subClassOf",
+        std::move(accB),
         std::move(accC)
     ));
 
@@ -188,20 +190,9 @@ agenda of the network, but does not execute them itself.
 
 ### step 6
 
-Lastly, we add the agenda node to the network. This does nothing more than
-adding the node to a vector of `std::shared_ptr`, and thus makes sure that the
-node and all its ancestors are kept alive together with the network.
+~~Lastly, we add the agenda node to the network using `net.addProduction(inferNode`. This does nothing more than adding the node to a vector of `std::shared_ptr`, and thus makes sure that the node and all its ancestors are kept alive together with the network.~~
 
-```c++
-// ...
-    /* ------------------ */
-    /* ----- STEP 6 ----- */
-    /* ------------------ */
-    // save the production node to keep the network alive!
-    net.addProduction(inferNode);
-    // now we may forget the inferNode-pointer.
-// ...
-```
+This has been changed in favour to the `RuleParser` (more on that in later chapters). The `rete::Network` does no longer store productions, you will need to keep these nodes alive yourself. When construction networks from a textual representation of rules, the parser will return objects that contain information about the parsed rules and also keep the production nodes alive.
 
 ### step 7
 

@@ -362,9 +362,14 @@ is obviously _noValue_ to bind them to, by construction.
 
 ### Submatch-Grouping
 
-So far, rules can only refer to singular data values. A single triple here, a single geometry there. But sometimes you might have the need to write a rule which inspects a group of triples or geometries, a group of sub-matches.
+So far, rules can only refer to singular data values. A single triple here, a
+single geometry there. But sometimes you might have the need to write a rule
+which inspects a group of triples or geometries, a group of sub-matches.
 
-Assume e.g. that you represent teams, players and their scores in a triple format and want to infer the score of a team as the sum of the scores of the team's players. In case you know exactly how many players are in a team, you can write something like this:
+Assume e.g. that you represent teams, players and their scores in a triple
+format and want to infer the score of a team as the sum of the scores of the
+team's players. In case you know exactly how many players are in a team, you can
+write something like this:
 ```
 # Annoying. Inflexible. :(
 [teamScore:
@@ -377,7 +382,12 @@ Assume e.g. that you represent teams, players and their scores in a triple forma
     (?team <score> ?total)]
 ```
 But this is really convoluted and not very flexible.
-Instead, what we want to do is find all the players and their scores, group them by their team, and compute the sum of their scores. To group sub-matches together you can use the `GROUP BY (?var1 ?var2 ...)` syntax. This adds a node which collects all matches so far and puts them into bins where all specified variables have the same value. Now you also need a builtin to work with such a group, in this case it is `SumBulk(?result ?groupedVariable)`:
+Instead, what we want to do is find all the players and their scores, group them
+by their team, and compute the sum of their scores. To group sub-matches
+together you can use the `GROUP BY (?var1 ?var2 ...)` syntax. This adds a node
+which collects all matches so far and puts them into bins where all specified
+variables have the same value. Now you also need a builtin to work with such a
+group, in this case it is `SumBulk(?result ?groupedVariable)`:
 ```
 [teamScore:
     (?team <type> <Team>),
@@ -391,7 +401,8 @@ Instead, what we want to do is find all the players and their scores, group them
 
 ### Builtins
 
-In the previous section we already took a look at some builtins -- namely `sum` and `SumBulk` -- without having them properly introduced, yet.
+In the previous section we already took a look at some builtins -- namely `sum`
+and `SumBulk` -- without having them properly introduced, yet.
 
 Builtins are small operations that can be executed on a part-match in the rete
 network, but in contrast to the join nodes do not need an additional WME from
@@ -415,23 +426,40 @@ implement these checks:
     - `NEQ(?a ?b) :  ?a  != ?b`
     - `GE(?a ?b)  :  ?a  >= ?b`
     - `GT(?a ?b)  :  ?a  >  ?b`
-- `print(?val1 ?val2 ...) -> ...` (condition) prints the given values to `std::cout`. Can also be used with variable referring to groups created by `GROUP BY`.
-- `... -> print(?val1 ?val2 ...)` (effect) prints the given values to `std::cout`. Also adds if an ADD, a RETRACT or an UPDATE happened.
+- `print(?val1 ?val2 ...) -> ...` (condition) prints the given values to
+  `std::cout`. Can also be used with variable referring to groups created by
+  `GROUP BY`.
+- `... -> print(?val1 ?val2 ...)` (effect) prints the given values to
+  `std::cout`. Also adds if an ADD, a RETRACT or an UPDATE happened.
 
-- `SumBulk(?result ?groupedVar)`, `MulBulk(?result ?groupedVar)` sum/multiply all values referred to by ?groupedVar which points into a collection created by `GROUP BY`.
-- `count(?result ?someGroupedVar)` binds `?result` to the number of entries in the group to which `?someGroupedVar` refers.
-- `makeSkolem(?result ?val1 ?val2 ...)` creates an identifier from the provided values.
+- `SumBulk(?result ?groupedVar)`, `MulBulk(?result ?groupedVar)` sum/multiply
+  all values referred to by ?groupedVar which points into a collection created
+  by `GROUP BY`.
+- `count(?result ?someGroupedVar)` binds `?result` to the number of entries in
+  the group to which `?someGroupedVar` refers.
+- `makeSkolem(?result ?val1 ?val2 ...)` creates an identifier from the provided
+  values.
 
 ### Creating new semantic instances
 
-Sometimes you will not only want to extend the properties of existing semantic entities, but also add new ones through rules. And you will have to create a name, an IRI for your new triples, and wonder: How? This identifier will need to have a few properties:
+Sometimes you will not only want to extend the properties of existing semantic
+entities, but also add new ones through rules. And you will have to create a
+name, an IRI for your new triples, and wonder: How? This identifier will need to
+have a few properties:
 - It must be compatible with triples, a valid resource
-- It must be unique in that it does not collide with the identifiers created for other matches
+- It must be unique in that it does not collide with the identifiers created for
+  other matches
 - It should be reconstructible, to refer to it from other rules if so desired
 
-For this purpose there is the builtin `makeSkolem`, which is designed to solve exactly this problem. The technical implementation is quite simple: It first interprets all given values as strings and concatenates them. The result is then hashed (md5) and prefixed with `_b:`. This way you can add in as many parameters as you need to make the result unique, but also reconstruct it when the same parameters are known.
+For this purpose there is the builtin `makeSkolem`, which is designed to solve
+exactly this problem. The technical implementation is quite simple: It first
+interprets all given values as strings and concatenates them. The result is then
+hashed (md5) and prefixed with `_b:`. This way you can add in as many parameters
+as you need to make the result unique, but also reconstruct it when the same
+parameters are known.
 
-E.g., suppose you have a set of colors and want to generate a set of configuration options with a primary and a secondary color:
+E.g., suppose you have a set of colors and want to generate a set of
+configuration options with a primary and a secondary color:
 ```
 [createOptions:
     (?c1 <type> <Color>),

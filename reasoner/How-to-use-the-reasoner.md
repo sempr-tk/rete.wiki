@@ -288,25 +288,63 @@ Basically, rules are written in square brackets and contain a list of
 preconditions and effects, separated by  `->`. There must be at least one
 precondition and one effect per rule, multiple conditions/effects are comma
 separated. Rules start with an optional alphanumeric name and a colon.
+
+## Special features
+
+There are a few features and special cases that are worth noting explicitely.
+
+### URI prefix definitions
+
+To shorten the URIs in your rules for RDF based reasoning you may specify
+prefixes, e.g.:
+```
+@PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+[rule1: (?a rdfs:subClassOf ?b),
+        (?b rdfs:subClassOf ?c)
+        ->
+        (?a rdfs:subClassOf ?c)]
+```
+is equivalent to:
+```
+[rule1: (?a <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?b),
+    	(?b <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?c)
+    	->
+    	(?a <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?c)]
+```
+> Note: In many of the examples given I do not use prefixes, but simply shorten
+everything to the smallest pattern the parser allows -- which are not valid URIs,
+but that is not relevant for the examples, and neither for the reasoning.
+
+### "Negation" with 'noValue{...}' 
+
 Parts of your conditions can be "negated" using a `noValue`-construction:
 Group the conditions using curly brackets prefixed with `noValue`. E.g., to
 check if there is no red car on a parking lot:
 ```
 [noRedCars:
     (?p <type> <parkinglot>),
-    noValue { (?car <type> <car>), (?car <on> ?p), (?car <color> <red>) }
- ->
+    noValue {
+        (?car <type> <car>),
+        (?car <on> ?p),
+        (?car <color> <red>) 
+    }
+    ->
     ...]
 ```
 You can also nest these groups, e.g. to check if there is *no* car on the
-parking lot that is *not* red:
+parking lot that is *not* red, thus activating the rule when all cars on the parking lot are red (or there is no car at all):
 ```
 [noNotRedCar:
     (?p <type> <parkinglot>),
     noValue {
-        (?car <type> <car>, (?car <on> ?p), noValue { (?car <color> <red>) }
+        (?car <type> <car>,
+        (?car <on> ?p),
+        noValue { 
+            (?car <color> <red>) 
+        }
     }
- ->
+    ->
     ...]
 ```
 Meaning: _"for every parkinglot for which there is no car on it that is not known
@@ -322,28 +360,38 @@ matches for the pattern including the conditions from the `noValue` group.
 Be aware that free variables in the `noValue` group do not get bound, as there
 is obviously _noValue_ to bind them to, by construction.
 
-To shorten the URIs in your rules for RDF based reasoning you may specify
-prefixes, e.g.:
-```
-@PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+### Submatch-Grouping
 
-[rule1: (?a rdfs:subClassOf ?b), (?b rdfs:subClassOf ?c) -> (?a rdfs:subClassOf ?c)]
-```
-is equivalent to:
-```
-[rule1: (?a <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?b),
-    	(?b <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?c)
-    	->
-    	(?a <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?c)]
-```
-> Note: In many of the examples given I do not use prefixes, but simply shorten
-everything to the smallest pattern the parser allows -- which are no valid URIs,
-but that is not relevant for the examples, and neither for the reasoning.
+So far, rules can only refer to singular data values. A single triple here, a single geometry there. But sometimes you might have the need to write a rule which inspects a group of triples or geometries, a group of sub-matches.
 
-
-
+Assume e.g. that you represent teams, players and their scores in a triple format and want to infer the score of a team as the sum of the scores of the team's players. In case you know exactly how many players are in a team, you can write something like this:
+```
+# Annoying. Inflexible. :(
+[teamScore:
+    (?team <type> <Team>),
+    (?team <player1> ?p1), (?p1 <score> ?s1),
+    (?team <player2> ?p2), (?p2 <score> ?s2),
+    ...
+    sum(?total ?s1 ?s2 ...)
+    ->
+    (?team <score> ?total)]
+```
+But this is really convoluted and not very flexible.
+Instead, what we want to do is find all the players and their scores, group them by their team, and compute the sum of their scores. To group sub-matches together you can use the `GROUP BY (?var1 ?var2 ...)` syntax. This adds a node which collects all matches so far and puts them into bins where all specified variables have the same value. Now you also need a builtin to work with such a group, in this case it is `SumBulk(?result ?groupedVariable)`:
+```
+[teamScore:
+    (?team <type> <Team>),
+    (?player <inTeam> ?team),
+    (?player <score> ?score),
+    GROUP BY (?team),
+    SumBulk(?total ?score)
+    ->
+    (?team <score> ?total)]
+```
 
 ### Builtins
+
+In the previous section we already took a look at some builtins -- namely `sum` and `SumBulk` -- without having them properly introduced, yet.
 
 Builtins are small operations that can be executed on a part-match in the rete
 network, but in contrast to the join nodes do not need an additional WME from
@@ -361,14 +409,42 @@ first variable.
 - The comparison builtins try to compare two values as numbers and fall back to
 string comparison if not possible. They do not create a result but simply
 implement these checks:
-    - `LT(?a ?b)  <=>  ?a  <  ?b`
-    - `LE(?a ?b)  <=>  ?a  <= ?b`
-    - `EQ(?a ?b)  <=>  ?a  == ?b`
-    - `NEQ(?a ?b) <=>  ?a  != ?b`
-    - `GE(?a ?b)  <=>  ?a  >= ?b`
-    - `GT(?a ?b)  <=>  ?a  >  ?b`
+    - `LT(?a ?b)  :  ?a  <  ?b`
+    - `LE(?a ?b)  :  ?a  <= ?b`
+    - `EQ(?a ?b)  :  ?a  == ?b`
+    - `NEQ(?a ?b) :  ?a  != ?b`
+    - `GE(?a ?b)  :  ?a  >= ?b`
+    - `GT(?a ?b)  :  ?a  >  ?b`
+- `print(?val1 ?val2 ...) -> ...` (condition) prints the given values to `std::cout`. Can also be used with variable referring to groups created by `GROUP BY`.
+- `... -> print(?val1 ?val2 ...)` (effect) prints the given values to `std::cout`. Also adds if an ADD, a RETRACT or an UPDATE happened.
 
-### Efficient rule design
+- `SumBulk(?result ?groupedVar)`, `MulBulk(?result ?groupedVar)` sum/multiply all values referred to by ?groupedVar which points into a collection created by `GROUP BY`.
+- `count(?result ?someGroupedVar)` binds `?result` to the number of entries in the group to which `?someGroupedVar` refers.
+- `makeSkolem(?result ?val1 ?val2 ...)` creates an identifier from the provided values.
+
+### Creating new semantic instances
+
+Sometimes you will not only want to extend the properties of existing semantic entities, but also add new ones through rules. And you will have to create a name, an IRI for your new triples, and wonder: How? This identifier will need to have a few properties:
+- It must be compatible with triples, a valid resource
+- It must be unique in that it does not collide with the identifiers created for other matches
+- It should be reconstructible, to refer to it from other rules if so desired
+
+For this purpose there is the builtin `makeSkolem`, which is designed to solve exactly this problem. The technical implementation is quite simple: It first interprets all given values as strings and concatenates them. The result is then hashed (md5) and prefixed with `_b:`. This way you can add in as many parameters as you need to make the result unique, but also reconstruct it when the same parameters are known.
+
+E.g., suppose you have a set of colors and want to generate a set of configuration options with a primary and a secondary color:
+```
+[createOptions:
+    (?c1 <type> <Color>),
+    (?c2 <type> <Color>),
+    makeSkolem(?s ?c1 ?c2 "option")
+    ->
+    (?s <type> <Option>),
+    (?s <primary> ?c1),
+    (?s <secondary> ?c2)]
+```
+
+
+## Efficient rule design
 
 When designing your own rules, you should be aware of how they get evaluated and
 how to optimize the process. The main point to focus on is that the rules are

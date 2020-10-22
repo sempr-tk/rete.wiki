@@ -1,4 +1,4 @@
-After reading about the [general concepts](./Rule based forward reasoner)
+After reading about the [general concepts](<./Rule based forward reasoner>)
 of the reasoner it is time to look at _how_ it can be used. In general you will
 face a scenario in which you get some observations and want to infer more
 information through domain specific knowledge you can provide. The latter is the
@@ -14,7 +14,7 @@ might want to infer things like _"which block is placed on a red block?"_, or
 _"which block is left of a block that is not known to be red?"_. Or maybe the
 blocks have an edge width and you want to infer their volume? We can do this.
 
-> Note: The full example can be found as `Blocksworld.cpp`in the projects
+> Note: The full example can be found as `Blocksworld.cpp` in the projects
 examples-folder. The following lines are a slightly modified excerpt of it,
 boiled down to the main takeaways.
 
@@ -23,7 +23,7 @@ The usual procedure is the following:
 1. Create a `rete::RuleParser` and a `rete::Reasoner`.
     - Optional: Register additional `NodeBuilder` classes to extent the
       capabilities of the parser (see 
-      [How to extend it](./How to extend the reasoner))
+      [How to extend it](<./How to extend the reasoner>))
     - Optional: Register a callback for assertions and retractions.
 1. Load the rules -- from a file, the network, ... whatever. (In the examples
    the rules are hardcoded.)
@@ -125,7 +125,7 @@ and you can do the same:
 This creates a new `TripleConditionBuilder` instance and adds it to the parser.
 In this case it is the capability to write `(?s ?p ?o)` and the like to match
 rdf triples. More on this topic in
-[How to extend it](./How to extend the reasoner).
+[How to extend it](<./How to extend the reasoner>).
 
 > Note: Since rdf triple are my first choice for handling semantic data and the
 first things the reasoner could process, they are the default check to use. If

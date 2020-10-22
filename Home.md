@@ -9,13 +9,13 @@ and operations.
 ## This wiki
 
 1. The RETE algorithm
-    1. [Overview](rete/Rete algorithm in C++)
+    1. [Overview](rete/Rete-algorithm-in-C++)
     1. [Implementation notes](rete/Implementation)
-    1. [How to construct a network](rete/Manually constructing a network)
+    1. [How to construct a network](<rete/Manually constructing a network>)
 1. The reasoner
-    1. [Overview](reasoner/Rule based forward reasoner)
-    1. [How to use it](reasoner/How to use the reasoner)
-    1. [How to extend it](reasoner/How to extend the reasoner)
+    1. [Overview](<reasoner/Rule based forward reasoner>)
+    1. [How to use it](reasoner/How-to-use-the-reasoner)
+    1. [How to extend it](<reasoner/How to extend the reasoner>)
 
 
 ## Features

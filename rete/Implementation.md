@@ -1,5 +1,5 @@
 In this chapter you will find some details on the internals of the rete
-implementation. Please read the [overview over rete](./Rete algorithm in C++)
+implementation. Please read the [overview over rete](./Rete-algorithm-in-C++)
 to get a general overview on how the algorithm works.
 
 [[_TOC_]]

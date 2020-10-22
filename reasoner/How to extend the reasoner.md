@@ -92,7 +92,7 @@ const std::string MutableWME::type_("MutableWME");
 In order to use your WMEs internal values in your rules, you will need to
 implement accessor classes. In our example, the only value we are interested in
 is the `std::string value_`, so we only need one accessor class that inherits
-`rete::Accessor`. But `rete::Accessor` only exists as a common base class and
+`rete::AccessorBase`. But `rete::AccessorBase` only exists as a common base class and
 is itself not of much use, though it defines some methods we need to implement
 one way or another:
 
@@ -101,47 +101,40 @@ access the same data, i.e. access the same WME in token (this is already checked
 in `rete::Accessor::operator ==`) and the same values in the WME. Since our
 `MutableWMEAccessor` can only access that one value it only needs to check if
 the other is a `MutableWMEAccessor` at all.
-1. `bool canCompareValues(const Accessor& other) const` and
-1. `bool valuesEqual(Accessor& other, Token::Ptr token, WME::Ptr wme)` are
-needed for the `GenericJoin` node: It needs to check if two accessors are
-comparable at all, and to actually check for equality. But the join node does
-not know of your data, hence you need to implement this logic in your accessor
-classes.
 1. `Accessor* clone() const` accessors must be clonable since we need to do some
-indexing magic inside the rule parser.
+indexing magic inside the rule parser. Make sure to also copy the value of the current token-index, `index_`.
 1. (optional) `std::string toString() const` is used for visualization purposes.
 
-It all becomes a bit more clear when we look at the already provided interface
-accessors. It does not help anyone if you implement an accessor that grants
-access to some fancy datatype, but noone knows of it, or anyone wanting to use
-it would need to know exactly the type of your accessor. Hence there are some
-interface classes available, but feel free to extend those, too. The currently
-existing ones focus on representing strings and numbers, e.g. the
-`StringAccessor`, or `template <class T> class SpecificNumAccessor`, etc.
-Thanks to these interfaces we can write builtins that work with strings or
-numbers and never need to know the WMEs they are accessing to get the values --
-if `?a` is inside a triple and `?b` in some strange `FooBarWME` does not matter
-at all, the `sum` builtin only cares that it gets accessors that implement the
-`NumberAccessor` interface and can then compute the sum of these values for you.
-I have to admit that these interface classes are a bit messy. The
-`NumberAccessor` e.g. also implements `StringAccessor`, just to allow
-interpreting numbers as strings and -- for triples -- vice versa.
+These are necessary requirements for your accessor to live  within the rete/reasoner/rule parser environment. But in order to be actually useful, your accessor needs to provide an interface to the value in our WME. These interfaces  are called `Interpretation<T>`, and your accessor may provide multiple interpretations of the same value -- e.g. an integer value could be interpreted as an int or a string, if you like. You can get a specific interpretation via `AccessorBase::getInterpretation<T>`, and use the interpretation to populate your value type:
+
+```c++
+auto interpretation = accessor->getInterpretation<std::string>();
+// nullptr if the value cannot be interpreted as a string /
+// the accessor has no such interpretation for it
+if (interpretation)
+{
+    std::string value;
+    interpretation->getValue(token, value);
+    
+    // do sth with value
+    // ...
+}
+```
+
+More details on the implementation of accessor, interpretations, and some utility classes for dealing with them can be found in [rete/Implementation](rete/Implementation).
+
+Thanks to these interfaces we can write builtins that work with strings or numbers and never need to know the WMEs they are accessing to get the values -- if `?a` is inside a triple and `?b` in some strange `FooBarWME` does not matter at all, the `sum` builtin only cares that it gets accessors that provide a `Interpretation<float>` and can then compute the sum of these values for you.
 
 > Note: Please have a look at `rete-core/Accessors.hpp` for more information.
 
-The upside is that these classes already implement some of the methods for us.
-Since the `MutableWMEAccessor` is supposed to return the string value inside
-`MutableWME`, it just needs to implement the `StringAccessor` interface, which
-only requires:
+The `rete::Accessor<class WMEType, class... Interpretations>` already provides a lot of glue code to integrate interpretations with you accessor. We derive our `MutableWMEAccessor` example from `Accessor<MutableWME, std::string>`, so that we only need to implement:
 
-1. `bool equals(const Accessor& other) const`
-1. `void getValue(WME::Ptr wme, std::string& value) const`
+1. `bool equals(const AccessorBase& other) const`
+1. `void getValue(MutableWME::Ptr wme, std::string& value) const`
 1. `MutableWMEAccessor* clone() const`
 
 The equals method is easy, since there is no variation, no configuration for the
-accessor, all of them are the same. In getValue we cast the given WME to our
-`MutableWME` class and access the value, and for the clone we can utilize the
-default copy constructor:
+accessor, all of them are the same. In getValue we simply copy the value from `MutableWME::value_` to `value`, and for the clone we create a new instance and just set the index:
 
 ```c++
 /**
@@ -153,14 +146,16 @@ class MutableWMEAccessor : public StringAccessor {
         return nullptr != dynamic_cast<const MutableWMEAccessor*>(&other);
     }
 
-    void getValue(WME::Ptr wme, std::string& value) const override
+    void getValue(MutableWME::Ptr wme, std::string& value) const override
     {
-        value = std::static_pointer_cast<MutableWME>(wme)->value_;
+        value = wme->value_;
     }
 
     MutableWMEAccessor* clone() const override
     {
-        return new MutableWMEAccessor(*this);
+        auto acc = new MutableWMEAccessor();
+        acc->index() = index_;
+        return acc;
     }
 };
 ```
@@ -190,7 +185,6 @@ The reason is that your node does not know if the WME has been asserted before,
 and must let the next `AlphaMemory` decide.
 1. (optional) `std::string getDOTAttr() const` return a string to be used in as
 the attribute for the node representing this node in a dot-file.
-
 
 Again, since our node will not implement any serious, configurable checks, all
 instances of it are basically the same. The logic in `activate` is simple, too,
@@ -298,7 +292,7 @@ Unbound variables can be bound by using `void bind(Accessor::Ptr)`.
 The node builder should check if the condition was used correctly, or a mistake
 happened in the rule, e.g.: Is the number of arguments correct? Is the correct
 argument unbound to store the result in? Are the bound variables accessors of
-the correct type? If not, throw a `NodeBuilderException`.
+the correct type, i.e., provide the necessary interpretations? If not, throw a `NodeBuilderException`.
 
 If everything is correct, the node builder should do exactly that: Build [a]
 node[s] that implement[s] the desired functionality. Also, if the condition
@@ -326,20 +320,32 @@ public:
     MutableNodeBuilder() : NodeBuilder("MutableWME", BuilderType::ALPHA)
     {
     }
-
+    
     void buildAlpha(ArgumentList& args, std::vector<AlphaNode::Ptr>& nodes) const override
     {
-        // need exactly one argument which is an unbound variable.
-        if (args.size() != 1 || !args[0].isVariable() || args[0].getAccessor() != nullptr)
+        if (args.size() == 1 && args[0].isVariable() && args[0].getAccessor() == nullptr)
+        {
+            // create a new MutableAlphaNode
+            nodes.push_back(MutableAlphaNode::Ptr(new MutableAlphaNode()));
+
+            // bind the variable to a matching accessor
+            args[0].bind(MutableWMEAccessor::Ptr(new MutableWMEAccessor()));
+        }
+        else if (args.size() == 1 && args[0].isConst())
+        {
+            nodes.push_back(
+                MutableAlphaNode::Ptr(
+                    new MutableAlphaNode(
+                        std::string(args[0].getAST())
+                    )
+                )
+            );
+        }
+        else
+        {
             throw NodeBuilderException("invalid use of MutableWME-condition");
-
-        // create a new MutableAlphaNode
-        nodes.push_back(MutableAlphaNode::Ptr(new MutableAlphaNode()));
-
-        // bind the variable to a matching accessor
-        args[0].bind(MutableWMEAccessor::Ptr(new MutableWMEAccessor()));
+        }
     }
-
 };
 ```
 
@@ -355,7 +361,8 @@ p.registerNodeBuilder<MutableNodeBuilder>();
 
 Reasoner reasoner;
 
-p.parseRules(
+// remember to store the rules, else the network will be automatically deconstructed!
+auto rules = p.parseRules(
     "[rule1: MutableWME(?value) -> (<foo> <mutable> ?value)]"
     // ...
     ,
@@ -364,7 +371,7 @@ p.parseRules(
 
 // add data as usual
 auto wme = std::make_shared<MutableWME>();
-wme->value_ = "<value_A>";
+wme->value_ = "Hello, World!";
 
 auto ev = std::make_shared<AssertedEvidence>("fact-group-1");
 reasoner.addEvidence(wme, ev);

@@ -382,3 +382,51 @@ reasoner.performInference();
 
 // ...
 ```
+
+
+## Builtins working on GROUP BY results
+
+The `GROUP BY (?var1 ...)` functionality collects matches to the preceding
+conditions into groups, where all entries in a group share the same values for
+the given variables. This obviously changes the nature of all accessors:
+
+The variables specified inside the `GROUP BY` statement still expose only one
+value, so the accessors are wrapped and forwarded to the first entry in each
+group. They can be handled as usual, no extra care needs to be taken here.
+
+The variables _not_ involved in the grouping process now refer to multiple
+different values. These are the ones that are interesting for bulk processing.
+Technically, the preceding matches (i.e., tokens containing WMEs), are now
+collected in a single WME called `TokenGroup`. So, what you get in your builtin
+is a token containing a single WME containing multiple tokens containing
+multiple WMEs each. The variables that point to the values deep inside this
+nested structure are bound to `TokenGroupAccessor`s. These simply give you
+access to a `TokenGroup::Ptr`, which contains a vector of `Token::Ptr` you can
+iterate. To access the actual values in these tokens you must use the _child_-
+accessor of the group accessor - at this point you can use it as if you were
+developing a regular builtin which is handed a regular token.
+
+Take a look at the `MathBulk.hpp`. In your node, you may accept and store a
+```c++
+PersistentInterpretation<TokenGroup::Ptr> pint;
+```
+and extract the child-interpretation from it with the exact type you need:
+```c++
+const Interpretation<int>* cint = pint.interpretation->getChildInterpretation<int>();
+```
+Then, for your actual computation, you get the tokengroup and iterate over its contents:
+```c++
+WME::Ptr process(Token::Ptr token) override
+{
+    TokenGroup::Ptr group;
+    pint.interpretation->getValue(token, group);
+    for (auto entry : group->token_)
+    {
+        int val;
+        cint->getValue(entry, val);
+        // ... do something with the value ...
+    }
+
+    return /* ... some WME::Ptr with your result ... */;
+}
+```

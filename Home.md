@@ -1,3 +1,7 @@
+**NOTE: This wiki has been copied from a gitlab instance. Many links are kind of broken, but you can find all the content through the list of pages.**
+
+***
+
 # Rule reasoner based on the RETE algorithm
 
 This wiki documents my implementation of the RETE algorithm and a rule based 
